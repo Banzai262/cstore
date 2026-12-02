@@ -42,7 +42,7 @@ Work through the exercises in order. Fill in the **Answer** and **Observations**
 
 **Observations:** By how many bytes do consecutive addresses differ, and what does that equal?
 
-> Consecutive addresses differ by 4 in this case, which is the size of an int in bytes (it's an array of int). With an array of longs, they differ by 8 bytes (the size of a long). The lone variable seems to have a random address.
+> Consecutive addresses differ by 4 in this case, which is the size of an int in bytes (it's an array of int). With an array of longs, they differ by 8 bytes (the size of a long). The lone variable is on the stack near the array, but not part of it.
 
 ---
 
@@ -139,7 +139,7 @@ struct point { int x, y; };
 
 ## Exercise 5: Growable array
 
-- [ ] Done
+- [X] Done
 
 This is the pattern your buffer will use.
 
@@ -250,15 +250,15 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 **3. Why set a pointer to `NULL` after `free`? Give an example of a bug it does not prevent (hint: two pointers to the same block).**
 
-> _your answer here_
+> to prevent the pointer from being accidentally used.
 
 **4. Why does `vec_push` double the capacity instead of growing by 1? Think about how many `realloc` calls pushing 1000 items takes in each approach.**
 
-> _your answer here_
+> the number of times realloc is called is way smaller if we double the capacity each time instead of growing by one.
 
 **5. In `vec_push`, why must the result of `realloc` go into a temporary first?**
 
-> _your answer here_
+> by doing this, we ensure that if realloc fails, the existing value is not lost or corrupted.
 
 **6. In Exercise 6, why do `push_front` and `remove_value` take `struct node **head` while `list_find` takes `const struct node *head`?**
 
