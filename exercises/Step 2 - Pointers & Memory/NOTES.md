@@ -177,7 +177,7 @@ struct int_vec { int *data; size_t len; size_t cap; };
 
 ## Exercise 6: Singly linked list of ints
 
-- [ ] Done
+- [X] Done
 
 ```c
 struct node { int value; struct node *next; };
@@ -242,15 +242,15 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 **1. What is the difference between `const int *p`, `int *const p`, and `const int *const p`? Give one thing each allows and forbids.**
 
-> _your answer here_
+> first: pointer to a const int. Can change the pointer but cannot change the pointed value. Second: const pointer to an int. Can change the value but cannot change the pointer. Third: const pointer to a const int. Cannot change the value and cannot change the int.
 
 **2. `strlen` allocates nothing, while `my_strdup` returns memory the caller must free. Who owns what in each case?**
 
-> _your answer here_
+> the caller of my_strdup owns it, and must free the memory. strlen owns nothing
 
 **3. Why set a pointer to `NULL` after `free`? Give an example of a bug it does not prevent (hint: two pointers to the same block).**
 
-> to prevent the pointer from being accidentally used.
+> to prevent the pointer from being accidentally used. Does not prevent char *a = malloc(10); char *b = a; free(a); a = NULL; Setting a to NULL do nothing for b, which still points to freed memory
 
 **4. Why does `vec_push` double the capacity instead of growing by 1? Think about how many `realloc` calls pushing 1000 items takes in each approach.**
 
@@ -262,7 +262,7 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 **6. In Exercise 6, why do `push_front` and `remove_value` take `struct node **head` while `list_find` takes `const struct node *head`?**
 
-> _your answer here_
+> because push_front and remove_value are able to modify the head variable, therefore they need a pointer to the variable (which happens to be a pointer)
 
 ---
 

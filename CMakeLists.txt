@@ -27,6 +27,9 @@ add_executable(ex4 "exercises/Step 2 - Pointers & Memory/ex4.c"
 add_executable(ex5 "exercises/Step 2 - Pointers & Memory/ex5.c"
         "exercises/Step 2 - Pointers & Memory/ex5.h")
 
+add_executable(ex6 "exercises/Step 2 - Pointers & Memory/ex6.c"
+        "exercises/Step 2 - Pointers & Memory/ex6.h")
+
 target_compile_options(cstore PRIVATE
         -Wall
         -Wextra
