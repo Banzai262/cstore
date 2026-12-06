@@ -215,16 +215,16 @@ An empty list is a `NULL` head pointer. Functions that may change the head take 
 
 ## Exercise 7: Break it on purpose
 
-- [ ] Done
+- [X] Done
 
 Put these in one file, `ex7_bugs.c`, with `int main(int argc, char **argv)` selecting a case from `argv[1]` (`atoi`). Run each case separately and read the ASan report.
 
 | # | Case | ASan error name | Line it points to |
 |---|------|-----------------|-------------------|
-| 1 | Double free: `malloc` a block, `free` it twice | | |
-| 2 | Pointer to a local: `int *bad(void) { int x = 5; return &x; }`, then dereference the result | | |
-| 3 | Off-by-one string copy: allocate `strlen(s)` bytes (no `+1`) and `strcpy` into it | | |
-| 4 | Use a freed list node: free a node, then read `node->value` | | |
+| 1 | Double free: `malloc` a block, `free` it twice | Attempting double free |  21|
+| 2 | Pointer to a local: `int *bad(void) { int x = 5; return &x; }`, then dereference the result | SEGV on unknown address| 31|
+| 3 | Off-by-one string copy: allocate `strlen(s)` bytes (no `+1`) and `strcpy` into it | Heap buffer overflow| 42|
+| 4 | Use a freed list node: free a node, then read `node->value` | Heap use after free on address ...| 55|
 
 Notes for case 2: the compiler warns (`-Wreturn-local-addr`), and with `-Werror` it will not build. Read the warning, then disable `-Werror` for this file only. ASan may need `ASAN_OPTIONS=detect_stack_use_after_return=1` to catch it.
 
@@ -234,7 +234,7 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 **Answer:** What exactly leaks if `realloc` returns `NULL`? Show the correct pattern with a temporary.
 
-> _your answer here_
+> if it returns NULL, the only way to reach the data at this address is lost. That's why we save the data in a temporary variable first, realloc, check for null, then the temporary can be dropped.
 
 ---
 
@@ -260,6 +260,12 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 > by doing this, we ensure that if realloc fails, the existing value is not lost or corrupted.
 
+```
+int *tmp = realloc(p, n);
+if (tmp == NULL) { /* p is still valid; handle the error */ }
+else { p = tmp; }
+```
+
 **6. In Exercise 6, why do `push_front` and `remove_value` take `struct node **head` while `list_find` takes `const struct node *head`?**
 
 > because push_front and remove_value are able to modify the head variable, therefore they need a pointer to the variable (which happens to be a pointer)
@@ -268,10 +274,10 @@ The failure case is hard to trigger. Consider `p = realloc(p, n);`.
 
 ## Done when
 
-- [ ] All asserts pass and ASan/LeakSanitizer output is clean for Exercises 1-6.
-- [ ] Every allocating function has an ownership comment.
-- [ ] Exercise 7 table is filled in.
-- [ ] All questions are answered in your own words.
+- [X] All asserts pass and ASan/LeakSanitizer output is clean for Exercises 1-6.
+- [X] Every allocating function has an ownership comment.
+- [X] Exercise 7 table is filled in.
+- [X] All questions are answered in your own words.
 
 ## Suggested pacing
 

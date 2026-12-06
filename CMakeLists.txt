@@ -30,6 +30,10 @@ add_executable(ex5 "exercises/Step 2 - Pointers & Memory/ex5.c"
 add_executable(ex6 "exercises/Step 2 - Pointers & Memory/ex6.c"
         "exercises/Step 2 - Pointers & Memory/ex6.h")
 
+add_executable(ex7 "exercises/Step 2 - Pointers & Memory/ex7_bugs.c"
+        "exercises/Step 2 - Pointers & Memory/ex7_bugs.h")
+target_compile_options(ex7 PRIVATE -Wno-error)
+
 target_compile_options(cstore PRIVATE
         -Wall
         -Wextra
