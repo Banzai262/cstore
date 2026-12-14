@@ -157,13 +157,13 @@ Return convention, as in the exercises: `int` functions return `0` on success an
 
 ## 4. Requirements checklist
 
-- [ ] Every function asserts its pointer arguments are non-NULL (where the spec says so).
-- [ ] Every function that can fail leaves the buffer valid and unchanged on failure.
-- [ ] The header documents ownership (who frees what) and the "`src` must not point into the buffer" rule, in a comment block at the top.
-- [ ] `buffer.h` has include guards and includes `<stddef.h>` itself.
-- [ ] `buffer.c` includes `buffer.h` first.
-- [ ] No unused includes, no compiler warnings, no `%lu` for `size_t` (use `%zu`).
-- [ ] The invariants (`len <= cap`, `data == NULL` iff `cap == 0`) hold after every operation. Consider a `static void check_invariants(const struct buffer *b)` helper that `assert`s them, called at the end of each function in Debug builds.
+- [x] Every function asserts its pointer arguments are non-NULL (where the spec says so).
+- [x] Every function that can fail leaves the buffer valid and unchanged on failure.
+- [x] The header documents ownership (who frees what) and the "`src` must not point into the buffer" rule, in a comment block at the top.
+- [x] `buffer.h` has include guards and includes `<stddef.h>` itself.
+- [x] `buffer.c` includes `buffer.h` first.
+- [x] No unused includes, no compiler warnings, no `%lu` for `size_t` (use `%zu`).
+- [x] The invariants (`len <= cap`, `data == NULL` iff `cap == 0`) hold after every operation. Consider a `static void check_invariants(const struct buffer *b)` helper that `assert`s them, called at the end of each function in Debug builds.
 
 ---
 
@@ -173,42 +173,42 @@ Write each as its own small function (`static void test_xxx(void)`) and call the
 
 ### Basics
 
-- [ ] **init and free:** after `buf_init`, assert `len == 0`, `cap == BUF_INITIAL_CAP`, `data != NULL`. After `buf_free`, assert `data == NULL`, `len == 0`, `cap == 0`.
-- [ ] **double free:** call `buf_free` twice in a row. Must be safe.
-- [ ] **append small:** append `"hello"` (5 bytes), assert `len == 5` and `memcmp(b.data, "hello", 5) == 0`.
-- [ ] **append twice:** append `"hello"` then `" world"`, assert the contents are `"hello world"`.
-- [ ] **append nothing:** `buf_append(&b, NULL, 0)` returns `0` and `len` is unchanged.
+- [x] **init and free:** after `buf_init`, assert `len == 0`, `cap == BUF_INITIAL_CAP`, `data != NULL`. After `buf_free`, assert `data == NULL`, `len == 0`, `cap == 0`.
+- [x] **double free:** call `buf_free` twice in a row. Must be safe.
+- [x] **append small:** append `"hello"` (5 bytes), assert `len == 5` and `memcmp(b.data, "hello", 5) == 0`.
+- [x] **append twice:** append `"hello"` then `" world"`, assert the contents are `"hello world"`.
+- [x] **append nothing:** `buf_append(&b, NULL, 0)` returns `0` and `len` is unchanged.
 
 ### Growth
 
-- [ ] **grow past the initial capacity:** append 1000 bytes one at a time (one-byte appends), then assert `len == 1000`, `cap >= len`, and every byte is as written.
-- [ ] **growth is geometric:** append 100000 single bytes while counting how many times `cap` changed. Assert it changed fewer than 20 times.
-- [ ] **big single append:** append a 10000-byte block in one call to a fresh buffer. Assert `len == 10000` and the content matches.
-- [ ] **reserve:** `buf_reserve(&b, 500)` on a fresh buffer. Assert `cap - len >= 500` and `len` is still 0. Calling it again with a smaller value changes nothing.
+- [x] **grow past the initial capacity:** append 1000 bytes one at a time (one-byte appends), then assert `len == 1000`, `cap >= len`, and every byte is as written.
+- [x] **growth is geometric:** append 100000 single bytes while counting how many times `cap` changed. Assert it changed fewer than 20 times.
+- [x] **big single append:** append a 10000-byte block in one call to a fresh buffer. Assert `len == 10000` and the content matches.
+- [x] **reserve:** `buf_reserve(&b, 500)` on a fresh buffer. Assert `cap - len >= 500` and `len` is still 0. Calling it again with a smaller value changes nothing.
 
 ### Binary safety
 
-- [ ] **embedded zeros:** append the 5 bytes `{'a', 0, 'b', 0, 'c'}`. Assert `len == 5` and that `data[1] == 0` and `data[2] == 'b'`. Nothing may stop at the zero byte.
+- [x] **embedded zeros:** append the 5 bytes `{'a', 0, 'b', 0, 'c'}`. Assert `len == 5` and that `data[1] == 0` and `data[2] == 'b'`. Nothing may stop at the zero byte.
 
 ### Clear and reuse
 
-- [ ] **clear keeps the allocation:** after appending, save `cap` and `data`, call `buf_clear`, then assert `len == 0` and `cap` is unchanged. Append again and verify the new contents.
+- [x] **clear keeps the allocation:** after appending, save `cap` and `data`, call `buf_clear`, then assert `len == 0` and `cap` is unchanged. Append again and verify the new contents.
 
 ### Consume
 
-- [ ] **consume part:** buffer `"hello world"`, `buf_consume(&b, 6)` leaves `"world"` with `len == 5`.
-- [ ] **consume zero:** unchanged.
-- [ ] **consume everything:** `len == 0`, `cap` unchanged.
-- [ ] **consume then append:** after consuming, appended data lands right after the remaining bytes.
+- [x] **consume part:** buffer `"hello world"`, `buf_consume(&b, 6)` leaves `"world"` with `len == 5`.
+- [x] **consume zero:** unchanged.
+- [x] **consume everything:** `len == 0`, `cap` unchanged.
+- [x] **consume then append:** after consuming, appended data lands right after the remaining bytes.
 
 ### Failure paths
 
-- [ ] **overflow:** `buf_reserve(&b, SIZE_MAX)` returns `-1`, and the buffer is unchanged (same `data`, `len`, `cap`). Also `buf_append` with `n = SIZE_MAX` when `len > 0` must return `-1` and change nothing. (Pass any valid pointer as `src`: the overflow check happens before it is read.)
-- [ ] Note: don't test with a large-but-valid size like `SIZE_MAX / 2`. ASan's allocator aborts on absurd allocation sizes instead of returning `NULL`, so the test would crash instead of exercising your failure path.
+- [x] **overflow:** `buf_reserve(&b, SIZE_MAX)` returns `-1`, and the buffer is unchanged (same `data`, `len`, `cap`). Also `buf_append` with `n = SIZE_MAX` when `len > 0` must return `-1` and change nothing. (Pass any valid pointer as `src`: the overflow check happens before it is read.)
+- [x] Note: don't test with a large-but-valid size like `SIZE_MAX / 2`. ASan's allocator aborts on absurd allocation sizes instead of returning `NULL`, so the test would crash instead of exercising your failure path.
 
 ### Whole-suite requirement
 
-- [ ] All tests pass under Debug with ASan and UBSan, with **zero leaks** reported (every test frees its buffer).
+- [x] All tests pass under Debug with ASan and UBSan, with **zero leaks** reported (every test frees its buffer).
 
 ---
 
@@ -228,31 +228,31 @@ Write each as its own small function (`static void test_xxx(void)`) and call the
 
 **1. Why does the module store `unsigned char *` rather than `char *`? What problems could `char` cause with arbitrary bytes?**
 
-> _your answer here_
+> unsigned char do not become negative, so things like comparisons don't break. it's also better for raw bytes
 
 **2. Why use `memmove` in `buf_consume` but `memcpy` in `buf_append`?**
 
-> _your answer here_
+> buf_consume moves bytes inside a single allocation, so it uses memmove to not corrupt the data. buf_append copy bytes from an allocation to another, so it uses memcpy. memcpy with overlapping regions is undefined behaviour.
 
 **3. `buf_append` must not be given a `src` pointing inside the buffer's own `data`. Walk through exactly what goes wrong, step by step, if `buf_reserve` triggers a `realloc` in that case.**
 
-> _your answer here_
+> because during realloc, it's possible the allocation is moved to a new address. the src pointer would then be dangling and pointing to unallocated memory, and appending this unallocated memory is undefined behaviour.
 
 **4. Why check `extra > SIZE_MAX - b->len` instead of `b->len + extra < b->len`, or just computing `b->len + extra` and checking the result? Is unsigned overflow undefined behavior in C? What about signed overflow?**
 
-> _your answer here_
+> an unsigned overflow is defined, it will wrap around. we don't want that to happen, so we check if there is enough room before performing the addition. this way, it won't wrap around. signed overflow is undefined.
 
 **5. Why is it safe for `buf_clear` to keep the allocation, and why might a server want that?**
 
-> _your answer here_
+> it's safe because the data is logically empty, it will just be overwritten. it's also faster to do that then freeing the memory and allocating memory again. in a buffer like this, there would be lots of allocation calls. if the kept allocation is really big, we can shrink to fit
 
 **6. The struct is owned by the caller but `data` is owned by the buffer. Give one bug that results if a caller copies a `struct buffer` by value (`struct buffer b2 = b1;`) and then calls `buf_free` on both.**
 
-> _your answer here_
+> the pointer of both buffers point to the same memory. freeing the first buffer unallocates that memory, and set b1.data to NULL. but b2.data still has a value to that now unallocated memory. so it's a double free, which is undefined behaviour.
 
 **7. Why is it better for the tests to live in a separate executable linked against a library, rather than inside `main.c`?**
 
-> _your answer here_
+> the tests are not part of the application, and they don't need to ship with it. they also have a different entry point. using the module's libraries help to test the API in a "does it do what it is supposed to" kind of way. also, there can be only 1 main per executable
 
 ---
 
@@ -264,10 +264,10 @@ Write each as its own small function (`static void test_xxx(void)`) and call the
 
 ## Done when
 
-- [ ] The repo has the structure in section 1, builds in Debug, and `ctest` passes.
-- [ ] All requirements in section 4 are met.
-- [ ] All tests in section 5 are written and passing, with a clean ASan/UBSan run.
-- [ ] Questions are answered in your own words.
-- [ ] Everything is committed to git.
+- [x] The repo has the structure in section 1, builds in Debug, and `ctest` passes.
+- [x] All requirements in section 4 are met.
+- [x] All tests in section 5 are written and passing, with a clean ASan/UBSan run.
+- [x] Questions are answered in your own words.
+- [x] Everything is committed to git.
 
 When you are done, share `buffer.h`, `buffer.c`, `test_buffer.c`, `CMakeLists.txt` and this file, and I will review them the same way as before. After this comes the hash table.
